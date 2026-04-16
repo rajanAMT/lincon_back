@@ -4,22 +4,31 @@ import { AppService } from './app.service';
 import { TasksModule } from './tasks/tasks.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Task } from './tasks/task.entity';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
-      type: 'postgres',
-      host: 'localhost',
-      port: 5432,
-      username: 'postgres', // Change to your PostgreSQL username
-      password: 'postgres', // Change to your PostgreSQL password
-      database: 'task_management_db',
-      entities: [Task], // Register our Task entity
-      synchronize: true, // Auto-create database tables (dev only!)
-      logging: true // Log SQL queries to console
+    ConfigModule.forRoot({
+      isGlobal: true, // Make config available everywhere
+      envFilePath: '.env'
+    }),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        type: 'postgres',
+        host: configService.get('DB_HOST'),
+        port: configService.get('DB_PORT'),
+        username: configService.get('DB_USERNAME'),
+        password: configService.get('DB_PASSWORD'),
+        database: configService.get('DB_DATABASE'),
+        entities: [Task],
+        synchronize: true, // Set to false in production
+        logging: true
+      }),
+      inject: [ConfigService]
     }),
     TasksModule
-  ], // TasksModule provides its own controllers and services
+  ],
   controllers: [AppController], // Only app-level controllers
   providers: [AppService] // Only app-level providers
 })
