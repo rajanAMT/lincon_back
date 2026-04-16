@@ -5,6 +5,8 @@ import { TasksModule } from './tasks/tasks.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Task } from './tasks/task.entity';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { UsersService } from './users/users.service';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -27,9 +29,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       }),
       inject: [ConfigService]
     }),
-    TasksModule
+    TasksModule,
+    UsersModule
   ],
   controllers: [AppController], // Only app-level controllers
-  providers: [AppService] // Only app-level providers
+  providers: [AppService, UsersService] // Only app-level providers
 })
 export class AppModule {}
