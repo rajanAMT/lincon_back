@@ -5,9 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Task } from './task.entity';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Task]) // Register Task repository
-  ],
+  imports: [TypeOrmModule.forFeature([Task])], // Register Task repository
   controllers: [TasksController], // Register controllers
   providers: [TasksService], // Register services
   exports: [TasksService] // Make TasksService available to other modules

@@ -1,95 +1,86 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository, Like } from 'typeorm';
 import { Task, TaskStatus } from './task.entity';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { TaskResponseDto } from './dto/task-response.dto';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Like, Repository } from 'typeorm';
 
 @Injectable()
 export class TasksService {
   constructor(
     @InjectRepository(Task)
-    private tasksRepository: Repository<Task> // Inject TypeORM repository
+    private tasksRepository: Repository<Task>,
   ) {}
 
-  // Create a new task
-  async create(createTaskDto: CreateTaskDto): Promise<TaskResponseDto> {
-    const task = this.tasksRepository.create(createTaskDto); // create entity
-    const savedTask = await this.tasksRepository.save(task); // save to database
+  async create(createTaskDto: CreateTaskDto, userId: string): Promise<TaskResponseDto> {
+    const task = this.tasksRepository.create({
+      ...createTaskDto,
+      userId, // Associate task with current user
+    });
+    const savedTask = await this.tasksRepository.save(task);
     return this.mapToResponseDto(savedTask);
   }
 
-  // Get all tasks
-  async findAll(): Promise<TaskResponseDto[]> {
-    const tasks = await this.tasksRepository.find();
-    return tasks.map((task) => this.mapToResponseDto(task));
+  async findAll(userId: string): Promise<TaskResponseDto[]> {
+    const tasks = await this.tasksRepository.find({
+      where: { userId }, // Only get tasks for this user
+      order: { createdAt: 'DESC' },
+    });
+    return tasks.map(task => this.mapToResponseDto(task));
   }
 
-  // Get single task by ID
-  async findOne(id: string): Promise<TaskResponseDto> {
-    const task = await this.findTaskById(id);
+  async findOne(id: string, userId: string): Promise<TaskResponseDto> {
+    const task = await this.findTaskByIdAndUser(id, userId);
     return this.mapToResponseDto(task);
   }
 
-  // Update a task
-  async update(id: string, updateTaskDto: UpdateTaskDto): Promise<TaskResponseDto> {
-    const task = await this.findTaskById(id);
-
+  async update(id: string, userId: string, updateTaskDto: UpdateTaskDto): Promise<TaskResponseDto> {
+    const task = await this.findTaskByIdAndUser(id, userId);
     Object.assign(task, updateTaskDto);
-
     const updatedTask = await this.tasksRepository.save(task);
-
     return this.mapToResponseDto(updatedTask);
   }
 
-  // Delete a task
-  async remove(id: string): Promise<{ message: string }> {
-    const task = await this.findTaskById(id);
+  async remove(id: string, userId: string): Promise<{ message: string }> {
+    const task = await this.findTaskByIdAndUser(id, userId);
     await this.tasksRepository.remove(task);
-
     return { message: `Task "${task.title}" deleted successfully` };
   }
 
-  // Update only the status (useful for marking complete)
-  async updateStatus(id: string, status: TaskStatus): Promise<TaskResponseDto> {
-    const task = await this.findTaskById(id);
+  async updateStatus(id: string, userId: string, status: TaskStatus): Promise<TaskResponseDto> {
+    const task = await this.findTaskByIdAndUser(id, userId);
     task.status = status;
     const updatedTask = await this.tasksRepository.save(task);
     return this.mapToResponseDto(updatedTask);
   }
 
-  // Search tasks by title or description
-  async search(keyword: string): Promise<TaskResponseDto[]> {
+  async search(keyword: string, userId: string): Promise<TaskResponseDto[]> {
     const tasks = await this.tasksRepository.find({
       where: [
-        { title: Like(`%${keyword}%`) }, // SQL LIKE '%keyword%'
-        { description: Like(`%${keyword}%`) }
-      ]
+        { title: Like(`%${keyword}%`), userId },
+        { description: Like(`%${keyword}%`), userId },
+      ],
     });
-    return tasks.map((task) => this.mapToResponseDto(task));
+    return tasks.map(task => this.mapToResponseDto(task));
   }
 
-  // Get tasks by status
-  async findByStatus(status: TaskStatus): Promise<TaskResponseDto[]> {
+  async findByStatus(status: TaskStatus, userId: string): Promise<TaskResponseDto[]> {
     const tasks = await this.tasksRepository.find({
-      where: { status },
-      order: { createdAt: 'DESC' }
+      where: { status, userId },
+      order: { createdAt: 'DESC' },
     });
-
-    return tasks.map((task) => this.mapToResponseDto(task));
+    return tasks.map(task => this.mapToResponseDto(task));
   }
 
-  // Helper method to find task by ID
-  private async findTaskById(id: string): Promise<Task> {
-    const task = await this.tasksRepository.findOne({ where: { id } });
+  private async findTaskByIdAndUser(id: string, userId: string): Promise<Task> {
+    const task = await this.tasksRepository.findOne({ where: { id, userId } });
     if (!task) {
-      throw new NotFoundException(`Task with ID "${id}" not found`);
+      throw new NotFoundException(`Task with ID "${id}" not found or doesn't belong to you`);
     }
     return task;
   }
 
-  // Helper method to convert Task to TaskResponseDto
   private mapToResponseDto(task: Task): TaskResponseDto {
     return {
       id: task.id,
@@ -97,7 +88,7 @@ export class TasksService {
       description: task.description,
       status: task.status,
       createdAt: task.createdAt,
-      updatedAt: task.updatedAt
+      updatedAt: task.updatedAt,
     };
   }
 }

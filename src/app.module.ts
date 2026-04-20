@@ -7,6 +7,7 @@ import { Task } from './tasks/task.entity';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { UsersService } from './users/users.service';
 import { UsersModule } from './users/users.module';
+import { User } from './users/user.entity';
 
 @Module({
   imports: [
@@ -23,8 +24,8 @@ import { UsersModule } from './users/users.module';
         username: configService.get('DB_USERNAME'),
         password: configService.get('DB_PASSWORD'),
         database: configService.get('DB_DATABASE'),
-        entities: [Task],
-        synchronize: true, // Set to false in production
+        entities: [Task, User],
+        synchronize: true, 
         logging: true
       }),
       inject: [ConfigService]

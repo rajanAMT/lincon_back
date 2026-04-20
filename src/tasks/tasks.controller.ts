@@ -1,61 +1,60 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, HttpCode, HttpStatus, UseGuards } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { TaskResponseDto } from './dto/task-response.dto';
 import { TaskStatus } from './task.entity';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { CurrentUser } from '../auth/current-user.decorator';
 
-@Controller('tasks') // Base route: /tasks
+@Controller('tasks')
+@UseGuards(JwtAuthGuard) // Protect all routes in this controller
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
-  // POST /tasks - Create a new task
   @Post()
-  @HttpCode(HttpStatus.CREATED) // Returns 201 status code
-  async create(@Body() createTaskDto: CreateTaskDto): Promise<TaskResponseDto> {
-    return await this.tasksService.create(createTaskDto);
+  @HttpCode(HttpStatus.CREATED)
+  async create(@Body() createTaskDto: CreateTaskDto, @CurrentUser('id') userId: string): Promise<TaskResponseDto> {
+    return this.tasksService.create(createTaskDto, userId);
   }
 
-  // GET /tasks - Get all tasks
   @Get()
-  async findAll(): Promise<TaskResponseDto[]> {
-    return await this.tasksService.findAll();
+  async findAll(@CurrentUser('id') userId: string): Promise<TaskResponseDto[]> {
+    return this.tasksService.findAll(userId);
   }
 
-  // GET /tasks/search?keyword=something - Search tasks
   @Get('search')
-  async search(@Query('keyword') keyword: string): Promise<TaskResponseDto[]> {
-    return await this.tasksService.search(keyword);
+  async search(@Query('keyword') keyword: string, @CurrentUser('id') userId: string): Promise<TaskResponseDto[]> {
+    return this.tasksService.search(keyword, userId);
   }
 
-  // GET /tasks/status/pending - Get tasks by status
   @Get('status/:status')
-  async findByStatus(@Param('status') status: TaskStatus): Promise<TaskResponseDto[]> {
-    return await this.tasksService.findByStatus(status);
+  async findByStatus(@Param('status') status: TaskStatus, @CurrentUser('id') userId: string): Promise<TaskResponseDto[]> {
+    return this.tasksService.findByStatus(status, userId);
   }
 
-  // GET /tasks/:id - Get single task
   @Get(':id')
-  async findOne(@Param('id') id: string): Promise<TaskResponseDto> {
-    return await this.tasksService.findOne(id);
+  async findOne(@Param('id') id: string, @CurrentUser('id') userId: string): Promise<TaskResponseDto> {
+    return this.tasksService.findOne(id, userId);
   }
 
-  // PATCH /tasks/:id - Update a task
   @Patch(':id')
-  async update(@Param('id') id: string, @Body() updateTaskDto: UpdateTaskDto): Promise<TaskResponseDto> {
-    return await this.tasksService.update(id, updateTaskDto);
+  async update(@Param('id') id: string, @Body() updateTaskDto: UpdateTaskDto, @CurrentUser('id') userId: string): Promise<TaskResponseDto> {
+    return this.tasksService.update(id, userId, updateTaskDto);
   }
 
-  // PATCH /tasks/:id/status - Update only status
   @Patch(':id/status')
-  async updateStatus(@Param('id') id: string, @Body('status') status: TaskStatus): Promise<TaskResponseDto> {
-    return await this.tasksService.updateStatus(id, status);
+  async updateStatus(
+    @Param('id') id: string,
+    @Body('status') status: TaskStatus,
+    @CurrentUser('id') userId: string
+  ): Promise<TaskResponseDto> {
+    return this.tasksService.updateStatus(id, userId, status);
   }
 
-  // DELETE /tasks/:id - Delete a task
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  async remove(@Param('id') id: string): Promise<{ message: string }> {
-    return await this.tasksService.remove(id);
+  async remove(@Param('id') id: string, @CurrentUser('id') userId: string): Promise<{ message: string }> {
+    return this.tasksService.remove(id, userId);
   }
 }
