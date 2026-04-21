@@ -1,7 +1,7 @@
 import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { CreateUserDto } from '../users/dto/create-user.dto';
-import { LoginUserDto } from './dto/login-user.dto';
+import { RegisterDto } from './dto/register.dto';
+import { LoginDto } from './dto/login.dto';
 import { UserResponseDto } from '../users/dto/user-response.dto';
 
 @Controller('auth')
@@ -10,13 +10,13 @@ export class AuthController {
 
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
-  async register(@Body() createUserDto: CreateUserDto): Promise<UserResponseDto> {
-    return this.authService.register(createUserDto);
+  async register(@Body() registerDto: RegisterDto): Promise<UserResponseDto> {
+    return this.authService.register(registerDto);
   }
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  async login(@Body() loginUserDto: LoginUserDto): Promise<{ accessToken: string; user: UserResponseDto }> {
-    return this.authService.login(loginUserDto);
+  async login(@Body() loginDto: LoginDto): Promise<{ accessToken: string; user: UserResponseDto }> {
+    return this.authService.login(loginDto);
   }
 }
