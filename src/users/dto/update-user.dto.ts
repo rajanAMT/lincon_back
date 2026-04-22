@@ -1,4 +1,4 @@
-import { IsString, IsOptional, MinLength, MaxLength, IsEnum } from 'class-validator';
+import { IsString, IsOptional, IsBoolean, MinLength, MaxLength, IsEnum } from 'class-validator';
 import { UserRole } from '../user.entity';
 
 export class UpdateUserDto {
@@ -12,6 +12,7 @@ export class UpdateUserDto {
   @IsOptional()
   role?: UserRole;
 
+  @IsBoolean() // ✅ Added missing validator
   @IsOptional()
   isActive?: boolean;
 }

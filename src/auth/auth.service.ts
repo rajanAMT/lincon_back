@@ -2,9 +2,10 @@ import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/co
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service';
-import { CreateUserDto } from '../users/dto/create-user.dto';
+
 import { LoginUserDto } from './dto/login-user.dto';
 import { UserResponseDto } from '../users/dto/user-response.dto';
+import { RegisterDto } from './dto/register.dto';
 
 @Injectable()
 export class AuthService {
@@ -13,19 +14,19 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async register(createUserDto: CreateUserDto): Promise<UserResponseDto> {
+  async register(registerDto: RegisterDto): Promise<UserResponseDto> {
     // Check if user already exists
-    const existingUser = await this.usersService.findByEmail(createUserDto.email);
+    const existingUser = await this.usersService.findByEmail(registerDto.email);
     if (existingUser) {
       throw new ConflictException('User with this email already exists');
     }
 
     // Hash password
-    const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
+    const hashedPassword = await bcrypt.hash(registerDto.password, 10);
 
     // Create new user
     const user = await this.usersService.create({
-      ...createUserDto,
+      ...registerDto,
       password: hashedPassword,
     });
     
