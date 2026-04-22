@@ -1,10 +1,5 @@
 import { PartialType } from '@nestjs/mapped-types';
 import { CreateTaskDto } from './create-task.dto';
-import { IsEnum, IsOptional } from 'class-validator';
-import { TaskStatus } from '../task.entity';
 
-export class UpdateTaskDto extends PartialType(CreateTaskDto) {
-  @IsEnum(TaskStatus)
-  @IsOptional()
-  status?: TaskStatus;
-}
+// ✅ Removed duplicate status field — already inherited from PartialType(CreateTaskDto)
+export class UpdateTaskDto extends PartialType(CreateTaskDto) {}

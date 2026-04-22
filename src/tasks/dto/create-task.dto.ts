@@ -1,7 +1,6 @@
 import { IsString, IsNotEmpty, MinLength, MaxLength, IsOptional, IsEnum } from 'class-validator';
 import { TaskStatus } from '../task.entity';
 
-// This DTO is used when creating a new task
 export class CreateTaskDto {
   @IsString()
   @IsNotEmpty({ message: 'Title is required' })
@@ -10,7 +9,7 @@ export class CreateTaskDto {
   title: string;
 
   @IsString()
-  @IsOptional() // Description is optional
+  @IsOptional()
   @MaxLength(500, { message: 'Description must not exceed 500 characters' })
   description?: string;
 

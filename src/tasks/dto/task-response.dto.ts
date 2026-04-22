@@ -5,6 +5,7 @@ export class TaskResponseDto {
   title: string;
   description: string;
   status: TaskStatus;
+  userId: string; // ✅ Added — client needs to know who owns the task
   createdAt: Date;
   updatedAt: Date;
 }
