@@ -28,9 +28,9 @@
       "@interceptors/*": [
         "src/common/interceptors/*"
       ],
-      "@modules/*": [
-        "src/modules/*"
-      ],
+      // "@modules/*": [
+      //   "src/modules/*"
+      // ],
       "@common/*": [
         "src/common/*"
       ],

@@ -19,9 +19,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   async validate(payload: any) {
     try {
-      // ✅ findOne throws NotFoundException if not found — catch and rethrow as 401
+      // ✅ findOne throws NotFoundException if user doesn't exist — catch as 401
       const user = await this.usersService.findOne(payload.sub);
 
+      // ✅ Block deactivated users even if token is still valid
       if (!user.isActive) {
         throw new UnauthorizedException('Account is deactivated');
       }

@@ -1,13 +1,17 @@
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { TasksController } from './tasks.controller';
 import { TasksService } from './tasks.service';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { Task } from './task.entity';
+import { CommonModule } from '../common/common.module'; // ✅ Added
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Task])], // Register Task repository
-  controllers: [TasksController], // Register controllers
-  providers: [TasksService], // Register services
-  exports: [TasksService] // Make TasksService available to other modules
+  imports: [
+    TypeOrmModule.forFeature([Task]),
+    CommonModule // ✅ Makes RolesGuard available in this module
+  ],
+  controllers: [TasksController],
+  providers: [TasksService],
+  exports: [TasksService]
 })
 export class TasksModule {}

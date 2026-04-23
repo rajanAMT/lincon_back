@@ -5,6 +5,8 @@ import { TasksModule } from './tasks/tasks.module';
 import { AuthModule } from './auth/auth.module';
 import { Task } from './tasks/task.entity';
 import { User } from './users/user.entity';
+import { CommonModule } from '@common/common.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -17,18 +19,21 @@ import { User } from './users/user.entity';
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
         host: configService.get('DB_HOST'),
-        port: configService.get('DB_PORT'),
+        port: configService.get<number>('DB_PORT'),
         username: configService.get('DB_USERNAME'),
         password: configService.get('DB_PASSWORD'),
         database: configService.get('DB_DATABASE'),
-        entities: [Task, User], // Add User entity
+        // entities: [Task, User], // Add User entity
+        autoLoadEntities: true,
         synchronize: true,
         logging: true
       }),
       inject: [ConfigService]
     }),
-    TasksModule,
-    AuthModule // Add Auth module
+    CommonModule, // Add CommonModule
+    AuthModule, // Add Auth module
+    UsersModule,
+    TasksModule
   ]
 })
 export class AppModule {}
