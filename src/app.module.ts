@@ -3,8 +3,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { TasksModule } from './tasks/tasks.module';
 import { AuthModule } from './auth/auth.module';
-import { Task } from './tasks/task.entity';
-import { User } from './users/user.entity';
 import { CommonModule } from '@common/common.module';
 import { UsersModule } from './users/users.module';
 import { SeederService } from './database/seeds/seeder.service';
