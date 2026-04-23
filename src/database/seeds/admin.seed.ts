@@ -3,6 +3,7 @@ import * as bcrypt from 'bcrypt';
 import { User, UserRole } from '../../users/user.entity';
 
 export async function seedAdmin(dataSource: DataSource): Promise<void> {
+  console.log('🌱 seedAdmin called');
   const userRepository = dataSource.getRepository(User);
 
   const adminEmail = process.env.ADMIN_EMAIL;

@@ -7,6 +7,7 @@ import { Task } from './tasks/task.entity';
 import { User } from './users/user.entity';
 import { CommonModule } from '@common/common.module';
 import { UsersModule } from './users/users.module';
+import { SeederService } from './database/seeds/seeder.service';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { UsersModule } from './users/users.module';
     AuthModule, // Add Auth module
     UsersModule,
     TasksModule
-  ]
+  ],
+  providers: [SeederService]
 })
 export class AppModule {}
