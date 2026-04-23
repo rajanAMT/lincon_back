@@ -18,17 +18,22 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: any) {
-    // payload contains: { sub: userId, email, role, name }
-    const user = await this.usersService.findOne(payload.sub);
-    if (!user) {
-      throw new UnauthorizedException('User not found');
-    }
+    try {
+      // ✅ findOne throws NotFoundException if not found — catch and rethrow as 401
+      const user = await this.usersService.findOne(payload.sub);
 
-    return {
-      id: user.id,
-      email: user.email,
-      role: user.role,
-      name: user.name
-    };
+      if (!user.isActive) {
+        throw new UnauthorizedException('Account is deactivated');
+      }
+
+      return {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        name: user.name
+      };
+    } catch {
+      throw new UnauthorizedException('User not found or inactive');
+    }
   }
 }

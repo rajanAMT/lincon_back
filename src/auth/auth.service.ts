@@ -2,16 +2,15 @@ import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/co
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service';
-
-import { LoginUserDto } from './dto/login-user.dto';
-import { UserResponseDto } from '../users/dto/user-response.dto';
+import { LoginDto } from './dto/login.dto'; // ✅ Fixed import name and path
 import { RegisterDto } from './dto/register.dto';
+import { UserResponseDto } from '../users/dto/user-response.dto';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private usersService: UsersService,  // Use UsersService instead of direct repository
-    private jwtService: JwtService,
+    private usersService: UsersService,
+    private jwtService: JwtService
   ) {}
 
   async register(registerDto: RegisterDto): Promise<UserResponseDto> {
@@ -27,22 +26,22 @@ export class AuthService {
     // Create new user
     const user = await this.usersService.create({
       ...registerDto,
-      password: hashedPassword,
+      password: hashedPassword
     });
-    
-    // Return user without password
+
+    // ✅ mapToResponseDto is now public in UsersService
     return this.usersService.mapToResponseDto(user);
   }
 
-  async login(loginUserDto: LoginUserDto): Promise<{ accessToken: string; user: UserResponseDto }> {
+  async login(loginDto: LoginDto): Promise<{ accessToken: string; user: UserResponseDto }> {
     // Find user by email
-    const user = await this.usersService.findByEmail(loginUserDto.email);
+    const user = await this.usersService.findByEmail(loginDto.email);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
     // Check password
-    const isPasswordValid = await bcrypt.compare(loginUserDto.password, user.password);
+    const isPasswordValid = await bcrypt.compare(loginDto.password, user.password);
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -53,26 +52,20 @@ export class AuthService {
     }
 
     // Generate JWT token
-    const payload = { 
-      sub: user.id, 
+    const payload = {
+      sub: user.id,
       email: user.email,
       role: user.role,
-      name: user.name 
+      name: user.name
     };
-    
+
     const accessToken = this.jwtService.sign(payload);
 
     return {
       accessToken,
-      user: await this.usersService.mapToResponseDto(user),
+      user: this.usersService.mapToResponseDto(user) // ✅ No longer async, no await needed
     };
   }
 
-  async validateUser(userId: string): Promise<any> {
-    const user = await this.usersService.findOne(userId);
-    if (!user.isActive) {
-      throw new UnauthorizedException('Account is deactivated');
-    }
-    return user;
-  }
+  // ✅ Removed validateUser — JwtStrategy.validate() already handles this
 }

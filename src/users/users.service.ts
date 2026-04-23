@@ -170,7 +170,7 @@ export class UsersService {
     return await this.usersRepository.save(user);
   }
 
-  private mapToResponseDto(user: User): UserResponseDto {
+  public mapToResponseDto(user: User): UserResponseDto {
     return {
       id: user.id,
       email: user.email,
